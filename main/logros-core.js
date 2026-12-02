@@ -225,6 +225,35 @@ function view(def, m, entry) {
   return { id: def.id, cat: def.cat, tier: def.tier, name: hide ? 'Logro secreto' : def.name, desc: hide ? 'Sigue jugando para descubrirlo' : def.desc, secret: def.secret, got, t: got ? entry.t : 0, seen: got ? entry.seen !== false : true, have: hide ? 0 : p.have, goal: hide ? 0 : p.goal, pct: hide ? 0 : p.pct, pts: TIERS[def.tier].pts, bonus: !!def.bonus };
 }
 
+// ===== Perfil de jugador =====
+/**
+ * Datos de la pestaña «Perfil» de una cuenta: horas totales, instancia y versión más jugadas, logros, platino y los (hasta 3) favoritos.
+ * sessions = partidas de stats.json (las que no llevan cuenta, de antes de existir esto, cuentan para todas); list = logros con `got` (como `logros:get`);
+ * favs = ids elegidos por el jugador (solo valen los ya conseguidos).
+ */
+function perfilDoc({ acc = {}, sessions = [], list = [], favs = [] } = {}) {
+  const mine = sessions.filter(s => s && (!s.acc || s.acc === acc.id));
+  const top = key => {
+    const m = new Map();
+    for (const s of mine) { const k = key(s); if (k) m.set(k, (m.get(k) || 0) + (+s.ms || 0)); }
+    let best = null;
+    for (const [k, v] of m) if (!best || v > best.ms) best = { name: k, ms: v };
+    return best;
+  };
+  const ms = mine.reduce((a, s) => a + (+s.ms || 0), 0);
+  const rest = list.filter(x => x.tier !== 'p' && !x.bonus), plat = list.find(x => x.tier === 'p');
+  const byId = new Map(rest.map(x => [x.id, x]));
+  const fav = [];
+  for (const id of Array.isArray(favs) ? favs : []) { const x = byId.get(id); if (x && x.got && !fav.some(f => f.id === id)) fav.push({ id: x.id, name: x.name, desc: x.desc, tier: x.tier, cat: x.cat, t: x.t }); if (fav.length >= 3) break; }
+  return {
+    name: String(acc.name || ''), type: acc.type === 'microsoft' ? 'microsoft' : 'offline',
+    ms, sessions: mine.length, inst: top(s => s.name), ver: top(s => s.mc),
+    got: rest.filter(x => x.got).length, total: rest.length,
+    plat: plat ? { got: !!plat.got, t: plat.got ? plat.t : 0, name: plat.name } : null,
+    favs: fav,
+  };
+}
+
 // ===== Archivo para el juego =====
 // nova/logros.json lo lee el mod (pantalla «Logros» del menú de Nova). Va ya traducido (el mod no sabe de idiomas del launcher) y con los secretos tapados.
 // Iconos: nombres que el mod convierte en su icono propio (NovaAchCore.icon).
@@ -256,4 +285,4 @@ function gameDoc(m, unlocked = {}, tr = s => s, lang = 'es', now = Date.now()) {
   };
 }
 
-module.exports = { gameDoc, ICONS, TIERS, CATS, DEFS, PLAT, ALL, BY_ID, MCDEFS, MC_ADV, MC_CATS, derive, progress, check, checkMc, advTime, advDone, view };
+module.exports = { gameDoc, perfilDoc, TIERS, CATS, DEFS, PLAT, ALL, BY_ID, MCDEFS, MC_ADV, MC_CATS, derive, progress, check, checkMc, advTime, advDone, view };

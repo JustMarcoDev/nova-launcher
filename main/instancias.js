@@ -280,7 +280,7 @@ function statsLoad() {
 }
 function statsStart(ins, server) {
   const d = statsLoad(), key = Date.now() + '-' + Math.random().toString(36).slice(2, 6);
-  d.sessions.push({ key, id: ins.id, name: ins.name, mc: ins.mc, ld: ins.ld || 'Vanilla', server: server && server.host ? String(server.name || server.host) : '', start: Date.now(), ms: 0 });
+  d.sessions.push({ key, id: ins.id, name: ins.name, mc: ins.mc, ld: ins.ld || 'Vanilla', acc: (() => { try { return R.accState().act.id; } catch { return ''; } })(), server: server && server.host ? String(server.name || server.host) : '', start: Date.now(), ms: 0 });
   if (d.sessions.length > 5000) d.sessions.splice(0, d.sessions.length - 5000);
   try { wr(statsFile, d); } catch {}
   return key;

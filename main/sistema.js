@@ -173,8 +173,9 @@ ipcMain.handle('diag:run', async (e, id) => {
   let log = null;
   try {
     const dir = path.join(root, 'logs'), fl = fs.readdirSync(dir).filter(x => x.endsWith('.log')).sort().reverse(), mine = ins ? fl.find(x => x.includes(String(ins.name).replace(/[^\w.-]+/g, '_').slice(0, 30))) : null, f = mine || fl[0];
-    if (f) { const lines = fs.readFileSync(path.join(dir, f), 'utf8').split(/\r?\n/).slice(-600), c = diagnose(lines); log = { file: path.join(dir, f), name: f }; if (c.id !== 'unknown') { add('bad', 'Última partida: ' + c.t, c.d); log.cause = c; } else add('ok', 'Última partida', 'No se ven errores conocidos en el registro.'); }
+    if (f) { const lines = fs.readFileSync(path.join(dir, f), 'utf8').split(/\r?\n/).slice(-600), c = diagnose(lines); log = { file: path.join(dir, f), name: f }; if (c.id !== 'unknown') { add('bad', 'Última partida: ' + c.t, c.d); checks[checks.length - 1].help = R.ayudaCausa(c.id); log.cause = c; } else add('ok', 'Última partida', 'No se ven errores conocidos en el registro.'); }
   } catch {}
+  for (const c of checks) if (c.level !== 'ok' && !c.help) { const h = R.ayudaCheck(c.t); if (h) c.help = h; }
   return { name: ins ? ins.name : '', checks, log, text: checks.map(c => `[${c.level.toUpperCase()}] ${c.t}: ${c.d}`).join('\n') };
 });
 

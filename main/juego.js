@@ -119,7 +119,8 @@ function reportCrash(ins, code, tail, file, since) {
   let report = '';
   try { const cr = path.join(root, 'instances', ins.id, 'crash-reports'), fl = fs.readdirSync(cr).filter(x => /^crash-.*\.txt$/.test(x)).map(x => ({ x, t: fs.statSync(path.join(cr, x)).mtimeMs })).filter(o => o.t >= since).sort((a, b) => b.t - a.t)[0]; if (fl) report = path.join(cr, fl.x); } catch {}
   try { const cz = diagnose(tail, code); R.sendCrashReport({ mc: ins.mc, ld: ins.ld || 'Vanilla', loaderVersion: ins.loaderVersion, mod: require('../package.json').version, cause: cz.t + (cz.hint ? ' · ' + cz.hint : ''), code, tail, names: [load().username || '', ins.name || ''] }); } catch {}
-  send('crash', { id: ins.id, name: ins.name, mc: ins.mc, ld: ins.ld || 'Vanilla', code, cause: diagnose(tail, code), tail: tail.slice(-40), file, report });
+  const cz2 = diagnose(tail, code);
+  send('crash', { id: ins.id, name: ins.name, mc: ins.mc, ld: ins.ld || 'Vanilla', code, cause: cz2, help: R.ayudaCausa(cz2.id), tail: tail.slice(-40), file, report });
 }
 ipcMain.handle('log:open', (e, f) => { const p = path.resolve(String(f || '')); if (p.startsWith(root + path.sep) && fs.existsSync(p)) { shell.showItemInFolder(p); return true; } return false; });
 ipcMain.handle('logs:folder', () => { const d = path.join(root, 'logs'); fs.mkdirSync(d, { recursive: true }); return shell.openPath(d); });

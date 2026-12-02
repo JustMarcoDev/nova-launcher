@@ -50,5 +50,24 @@ ipcMain.handle('acc:switch', (e, id) => { const st = accState(); if (!st.a.some(
 ipcMain.handle('acc:remove', (e, id) => { const st = accState(); if (st.a.length <= 1) throw new Error('Debe quedar al menos una cuenta'); const a = st.a.filter(x => x.id !== id); saveAcc(a, st.act.id === id ? a[0].id : st.act.id); return accOut(); });
 
 
+// ---- Perfil de jugador: datos de la cuenta activa y sus 3 logros favoritos (se guardan por cuenta en config.json: favLogros) ----
+const favOf = (c, id) => { const m = c.favLogros && typeof c.favLogros === 'object' ? c.favLogros[id] : null; return Array.isArray(m) ? m.filter(x => typeof x === 'string').slice(0, 3) : []; };
+ipcMain.handle('perfil:get', async () => {
+  const act = accState().act, c = load();
+  let list = [];
+  try { list = (await R.logrosGet()).list || []; } catch {}
+  let sessions = [];
+  try { sessions = R.statsLoad().sessions || []; } catch {}
+  return require('./logros-core').perfilDoc({ acc: { id: act.id, name: act.name, type: act.type }, sessions, list, favs: favOf(c, act.id) });
+});
+ipcMain.handle('perfil:fav', async (e, ids) => {
+  const act = accState().act, c = load();
+  let ok = new Set();
+  try { ok = new Set(((await R.logrosGet()).list || []).filter(x => x.got && x.tier !== 'p' && !x.bonus).map(x => x.id)); } catch {}
+  const f = [...new Set((Array.isArray(ids) ? ids : []).map(String))].filter(x => ok.has(x)).slice(0, 3);
+  wr(cfgFile, { ...c, favLogros: { ...(c.favLogros || {}), [act.id]: f } });
+  return f;
+});
+
 // Lo que usan otros módulos
 Object.assign(R, { accOut, accState, encryptOldTokens, saveAcc });

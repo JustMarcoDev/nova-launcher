@@ -149,7 +149,7 @@ Cada vez que cambia el mod (`mod/`) se publica una versión nueva del launcher: 
 
 ## Firma de lo que se descarga (desde la 0.2.16-beta.13)
 
-`nova-menu.json`, `fondos.json` y `nova-config.json` se firman con **ed25519** en `release.yml` y cada `.sig` se sube junto a su archivo. El launcher comprueba la firma (`main/firma.js`) antes de usar el archivo; si falla, lo ignora y usa la copia incluida o la anterior.
+`nova-menu.json`, `fondos.json`, `nova-config.json` y `ayuda.json` (entradas nuevas de la página de ayuda, mismo formato que assets/ayuda.json; se mezclan por id) se firman con **ed25519** en `release.yml` y cada `.sig` se sube junto a su archivo. El launcher comprueba la firma (`main/firma.js`) antes de usar el archivo; si falla, lo ignora y usa la copia incluida o la anterior.
 
 **Cambiar la clave:**
 1. `node scripts/firmar.js generar clave.pem` crea un par: la privada queda en ese archivo y la pública sale por pantalla.

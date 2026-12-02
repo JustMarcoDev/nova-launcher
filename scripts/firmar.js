@@ -1,4 +1,4 @@
-// Firma de lo que el launcher descarga (nova-menu.json, fondos.json, nova-config.json) con ed25519 (crypto de Node).
+// Firma de lo que el launcher descarga (nova-menu.json, fondos.json, nova-config.json, ayuda.json) con ed25519 (crypto de Node).
 //   node scripts/firmar.js generar <archivo-clave-privada>   crea un par de claves: guarda la privada en ese archivo y muestra la pública para main/firma.js
 //   node scripts/firmar.js firmar <archivo...>               escribe <archivo>.sig (base64) con la clave del secreto NOVA_SIGN_KEY (o --clave <archivo.pem>)
 //   node scripts/firmar.js verificar <archivo...>            comprueba <archivo>.sig con la clave pública de main/firma.js

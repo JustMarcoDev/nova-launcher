@@ -7,7 +7,7 @@ const ord=v=>v.replace(/^[ab]/,"").split(".").map(Number),gte=(v,m)=>{const a=or
 let LS={f:null,g:null,n:null};
 const LDN=k=>k==="Vanilla"?"Nova":k;
 const LD={Vanilla:()=>true,Fabric:v=>LS.f?LS.f.has(v):(/^\d/.test(v)&&gte(v,"1.14")),Forge:v=>/^\d/.test(v)&&gte(v,"1.12")&&(LS.g?LS.g.has(v):true),NeoForge:v=>LS.n?LS.n.has(v):(/^\d/.test(v)&&gte(v,"1.20.2"))};
-const TN={all:"Todas",release:"Release",snapshot:"Snapshot",old_beta:"Beta",old_alpha:"Alpha"},PT={home:"Launchpad",vers:"Versiones",mods:"Mods",inst:"Instancias",con:"Consola",set:"Ajustes",soc:"Redes",srv:"Servidores",sk:"Skin",sta:"Estadísticas",mun:"Mundos",lgr:"Logros"};
+const TN={all:"Todas",release:"Release",snapshot:"Snapshot",old_beta:"Beta",old_alpha:"Alpha"},PT={home:"Launchpad",vers:"Versiones",mods:"Mods",inst:"Instancias",con:"Consola",set:"Ajustes",soc:"Redes",srv:"Servidores",sk:"Skin",sta:"Estadísticas",mun:"Mundos",lgr:"Logros",ayu:"Ayuda",prf:"Perfil"};
 const ACC={"#2ee06f":"Verde","#4f8cff":"Azul","#8b5cff":"Violeta","#22d3ee":"Cian","#ff5fa8":"Rosa","#ff4d4d":"Rojo","#ff9f2e":"Naranja","#ffd93d":"Amarillo","#f2f4f8":"Blanco"};
 let V=DEMO,sel={mc:"1.21.1",ld:"Vanilla",type:"release"},tf="release",I=[],cfg={username:"Jugador",ram:4,javaPath:"",width:1280,height:720,fullscreen:false,jvmArgs:"",closeOnLaunch:false,autoBackup:true,backupKeep:8,cfKey:"",accent:"#2ee06f",theme:"oscuro",bh:"dorado",font:"Segoe UI",bold:false,contrast:false,rmotion:false,quality:"alta",gameMode:true,modCheck:true,conOpen:true,optimize:true,ramSet:false,radius:100,panelAlpha:60,glassBlur:12,density:"normal",navW:76,lsp:0,lh:145,tray:true,notify:true,channel:"estable",myServers:[],accounts:[],activeAccount:"",seenVersion:"",setupDone:false,autoInstall:true,shortcuts:true,hwaccel:true,listN:150,cb:"Ninguno",dys:false,navLabels:false,bigTargets:false,solid:false,wsp:0,discord:true,discordId:"",bhSize:100,bhSpeed:100,bhTilt:-6,stars:100,bhLens:true,bhBloom:true,bhOther:true,showNews:true,showInst:true,showStatus:true,newsN:4,fps:60,pauseBlur:true,dlLimit:0,lang:"auto",instSort:"last",prefetchOn:false,stHead:true,stSrv:true,stIp:false,stTime:true,stVer:true,stPos:"tl",stScale:100,stColor:""};
 const chips=(el,items,on,fn)=>{const seg=el.classList.contains("seg"),o0=seg&&el.querySelector(".sgi"),p0=o0?[o0.dataset.x,o0.dataset.w]:null;
@@ -22,13 +22,13 @@ i.style.transform=`translateX(${x}px)`}
 // Navegación
 document.querySelectorAll("nav button").forEach(b=>{b.onclick=()=>b.dataset.act==="addacc"?openAddAcc():show(b.dataset.p);b.setAttribute("aria-label",b.title);b.insertAdjacentHTML("beforeend",`<span class="nlb">${b.title}</span>`)});
 // Las pestañas pesadas se cargan la primera vez que se abren (mientras tanto el botón y el título indican que está cargando)
-const TABF={mods:"mods",inst:"instancias",set:"ajustes",srv:"servidores",mun:"mundos",con:"consola",sta:"estadisticas",lgr:"logros",soc:"social",sk:"skin"};let PEND="";
+const TABF={mods:"mods",inst:"instancias",set:"ajustes",srv:"servidores",mun:"mundos",con:"consola",sta:"estadisticas",lgr:"logros",ayu:"ayuda",prf:"perfil",soc:"social",sk:"skin"};let PEND="";
 function show(p){const f=TABF[p];if(f&&!LOK[f]){PEND=p;const b=document.querySelector(`nav [data-p=${p}]`);b.classList.add("ld");$("pt").textContent="Cargando…";
  lazyLoad(f).then(()=>{b.classList.remove("ld");if(PEND===p){PEND="";show(p)}}).catch(e=>{b.classList.remove("ld");PEND="";$("pt").textContent=PT[document.querySelector(".pg.on").id]||"";flash(em(e))});return}
  PEND="";document.querySelectorAll(".pg,nav button").forEach(e=>e.classList.remove("on"));$(p).classList.add("on");document.querySelector(`nav [data-p=${p}]`).classList.add("on");$("pt").textContent=PT[p];$("pop").classList.remove("on");dirty=60;HR=null;if(p==="set")setTimeout(renderU,0);const O=TABLD[p];if(O)pgRun(p,O[0],O[1]).catch(e=>flash(em(e)));if(p==="srv")loadSrv();if(p==="con")rcon();if(p==="sk")skOpen();if(p==="sta")statsOpen();}
 /* Pantalla de carga de una pestaña (la misma de Skin y Estadísticas): sale al entrar, deja pintar un fotograma y se quita al terminar de cargar su contenido.
    El contenido de cada zona solo se carga/pinta cuando estás en ella; fuera, ri() y rv() no hacen nada (al volver se pintan al entrar). Dura 200 ms como mínimo para no parpadear. */
-const TABLD={vers:["Cargando versiones…",()=>rv()],inst:["Cargando instancias…",()=>ri()],mods:["Cargando mods…",()=>{mchips();return mods()}],mun:["Cargando mundos…",()=>munOpen()],lgr:["Cargando logros…",()=>lgOpen()]};
+const TABLD={vers:["Cargando versiones…",()=>rv()],inst:["Cargando instancias…",()=>ri()],mods:["Cargando mods…",()=>{mchips();return mods()}],mun:["Cargando mundos…",()=>munOpen()],lgr:["Cargando logros…",()=>lgOpen()],ayu:["Cargando la ayuda…",()=>ayOpen()],prf:["Cargando el perfil…",()=>pfOpen()]};
 async function pgRun(id,txt,fn){const pg=$(id);let e=pg.querySelector(":scope>.skld");if(!e){e=document.createElement("div");e.className="skld";e.innerHTML='<i class="skspin"></i><span></span>';pg.prepend(e)}
  const t0=performance.now(),k=pg.dataset.ldk=String(+pg.dataset.ldk+1||1);e.lastChild.textContent=trad(txt);e.hidden=false;
  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
@@ -87,6 +87,7 @@ function lazyLoad(n){return LZ[n]||(LZ[n]=new Promise((ok,no)=>{const el=documen
 function lazyFn(n,names,deps){for(const f of names){const stub=(...a)=>Promise.all([...(deps||[]),n].map(lazyLoad)).then(()=>{if(window[f]===stub)throw new Error("No se pudo cargar "+n);return window[f](...a)});window[f]=stub}}
 lazyFn("limpieza",["openClean"]);
 lazyFn("logros",["lgToast"]);
+lazyFn("ayuda",["openAyuda"]);
 lazyFn("menu-nova",["nmInit"]);
 // Ctrl + K abre el buscador: la primera vez se carga su archivo
 addEventListener("keydown",function lk(e){if(LZ.buscador)return;if(e.ctrlKey&&!e.altKey&&e.key.toLowerCase()==="k"&&(typeof cfg==="undefined"||cfg.shortcuts!==false)){e.preventDefault();lazyLoad("buscador").then(()=>palOpen(true)).catch(()=>{})}});

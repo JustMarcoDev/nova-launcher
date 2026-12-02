@@ -151,9 +151,10 @@ function showCrash(c){const ins=I.find(x=>x.id===c.id)||{};const k=c.cause.id,ac
 const d=modal(`<div class="hd"><div class="iic bad">${IC("info")}</div><div style="min-width:0"><h3>Minecraft se cerró con un error</h3><span class="sub">${esc(c.name)} · ${esc(c.ld)} ${esc(c.mc)} · código ${esc(c.code)}</span></div><button class="btn sm x" data-x>Cerrar</button></div>
 <div class="why"><b>Causa probable: ${esc(c.cause.t)}</b><p>${esc(c.cause.d)}</p>${c.cause.hint?`<code>${esc(c.cause.hint)}</code>`:""}</div>
 <div class="sub" style="margin:12px 0 6px">Últimas líneas del registro</div><pre class="clog" id="clg">${esc((c.tail||[]).join("\n"))}</pre>
-<div class="acts"><button class="btn sm" id="ccp">Copiar</button><button class="btn sm" id="clo">Abrir registro</button>${c.report?'<button class="btn sm" id="ccr">Ver crash-report</button>':""}${act?`<button class="btn sm pr" id="cac">${act[0]}</button>`:""}<button class="btn" data-x>Cerrar</button></div>`,"wide");
+<div class="acts"><button class="btn sm" id="ccp">Copiar</button><button class="btn sm" id="clo">Abrir registro</button>${c.report?'<button class="btn sm" id="ccr">Ver crash-report</button>':""}${c.help?`<button class="btn sm" id="chl">Cómo arreglarlo</button>`:""}${act?`<button class="btn sm pr" id="cac">${act[0]}</button>`:""}<button class="btn" data-x>Cerrar</button></div>`,"wide");
 const p=$("clg");p.scrollTop=1e9;$("ccp").onclick=()=>{try{navigator.clipboard.writeText((c.tail||[]).join("\n"));flash("Registro copiado")}catch{flash("No se pudo copiar")}};
 $("clo").onclick=()=>{if(A)A.logOpen(c.file)};if(c.report)$("ccr").onclick=()=>{if(A)A.logOpen(c.report)};
+if(c.help)$("chl").onclick=()=>{closeModal();openAyuda(c.help)};
 if(act)$("cac").onclick=()=>{if(act[1]==="o"&&ins.id)openOpts(ins.id);else if(act[1]==="m"&&ins.id)openMods(ins.id);else{closeModal();show("set")}};
 d.querySelectorAll("[data-x]").forEach(b=>b.onclick=closeModal)}
 // --- Elegir la versión de un modpack ---

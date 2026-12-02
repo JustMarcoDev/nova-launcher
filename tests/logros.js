@@ -80,3 +80,30 @@ assert.deepStrictEqual(C.advDone(null, 0), []); assert.deepStrictEqual(C.advDone
   JSON.parse(JSON.stringify(doc));
 }
 console.log('tests/logros.js: ' + C.DEFS.length + ' logros + platino, métricas, comprobación y secretos correctos');
+
+// ---- Perfil de jugador (perfilDoc) ----
+{
+  const assert = require('assert');
+  const C = require('../main/logros-core');
+  const H = 3600e3;
+  const list = [
+    { id: 'a', tier: 'b', cat: 'jugar', name: 'A', desc: 'da', got: true, t: 5 }, { id: 'b', tier: 's', cat: 'mods', name: 'B', desc: 'db', got: true, t: 6 },
+    { id: 'c', tier: 'g', cat: 'mods', name: 'C', desc: 'dc', got: false, t: 0 }, { id: 'd', tier: 'b', cat: 'inst', name: 'D', desc: 'dd', got: true, t: 7 },
+    { id: 'e', tier: 'b', cat: 'inst', name: 'E', desc: 'de', got: true, t: 8 }, { id: 'mc1', tier: 'b', bonus: true, got: true, t: 9, name: 'Avance' },
+    { id: 'plat', tier: 'p', cat: 'plat', name: 'Leyenda', desc: 'x', got: false, t: 0 },
+  ];
+  const sessions = [
+    { id: 'i1', name: 'Survival', mc: '1.21.4', ms: 2 * H, acc: 'm1' }, { id: 'i2', name: 'Skyblock', mc: '1.20.1', ms: 3 * H, acc: 'm1' },
+    { id: 'i1', name: 'Survival', mc: '1.21.4', ms: 2 * H, acc: 'm1' }, { id: 'i1', name: 'Survival', mc: '1.21.4', ms: 10 * H, acc: 'o1' },
+    { id: 'i3', name: 'Antigua', mc: '1.8.9', ms: 1 * H },   // sin cuenta (anterior): cuenta para todas
+  ];
+  const p = C.perfilDoc({ acc: { id: 'm1', name: 'Marco', type: 'microsoft' }, sessions, list, favs: ['b', 'c', 'zzz', 'a', 'b', 'd', 'e'] });
+  assert.strictEqual(p.ms, 8 * H, 'horas solo de la cuenta (y las sin cuenta)');
+  assert.strictEqual(p.sessions, 4);
+  assert.deepStrictEqual([p.inst.name, p.ver.name], ['Survival', '1.21.4']);
+  assert.strictEqual(p.got, 4); assert.strictEqual(p.total, 5); assert.strictEqual(p.plat.got, false);
+  assert.deepStrictEqual(p.favs.map(x => x.id), ['b', 'a', 'd'], 'solo conseguidos, sin repetir, máximo 3, en el orden elegido');
+  const q = C.perfilDoc({ acc: { id: 'zz', name: 'Nadie' }, sessions: [], list: list.map(x => x.tier === 'p' ? { ...x, got: true, t: 99 } : x), favs: null });
+  assert.strictEqual(q.ms, 0); assert.strictEqual(q.inst, null); assert.strictEqual(q.plat.got, true); assert.strictEqual(q.type, 'offline'); assert.deepStrictEqual(q.favs, []);
+  console.log('tests/logros.js: perfil de jugador (horas por cuenta, más jugados, favoritos de 3 y platino) correcto');
+}

@@ -424,4 +424,4 @@ function novaAccSync(cfg) {
 }
 
 // Lo que usan otros módulos
-Object.assign(R, { novaTidy, novaOff: off, novaOffList, novaAviso, novaAvisosReset, novaAccSync, NOVA_MC, NOVA_REMOTE_ID, fondosDir, fondosScan, fondosWatch, modManifest, novaBg, novaBgGet, novaDir, novaModResolve, novaNews, novaPickBg, novaServersWrite, novaAccountsWrite, novaSkin });
+Object.assign(R, { firmadoCache, novaTidy, novaOff: off, novaOffList, novaAviso, novaAvisosReset, novaAccSync, NOVA_MC, NOVA_REMOTE_ID, fondosDir, fondosScan, fondosWatch, modManifest, novaBg, novaBgGet, novaDir, novaModResolve, novaNews, novaPickBg, novaServersWrite, novaAccountsWrite, novaSkin });

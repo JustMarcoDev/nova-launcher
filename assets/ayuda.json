@@ -1,0 +1,291 @@
+{
+ "v": 1,
+ "items": [
+  {
+   "id": "java",
+   "ic": "cup",
+   "t": "Java no encontrado",
+   "q": [
+    "java",
+    "jre",
+    "jdk",
+    "no encuentra java",
+    "runtime",
+    "javaw"
+   ],
+   "causa": "Minecraft necesita Java y el launcher no lo ha podido descargar o usar: puede que no haya conexión al descargarlo, que un antivirus lo haya bloqueado o que la ruta de Java que pusiste a mano ya no exista.",
+   "pasos": [
+    "Abre Ajustes → Juego y deja vacío el campo de la ruta de Java para que Nova use su Java automático.",
+    "Pulsa «Diagnóstico» y mira si aparece «No existe el Java indicado».",
+    "Comprueba que tienes conexión a internet y vuelve a lanzar: Nova descarga el Java que pide cada versión.",
+    "Si falla otra vez, añade la carpeta de Nova Launcher a las exclusiones de tu antivirus y repite."
+   ],
+   "ir": [
+    {
+     "k": "diag",
+     "l": "Abrir Diagnóstico"
+    },
+    {
+     "k": "set",
+     "l": "Abrir Ajustes"
+    }
+   ]
+  },
+  {
+   "id": "gpu",
+   "ic": "chip",
+   "t": "Gráfica integrada en vez de la dedicada",
+   "q": [
+    "gpu",
+    "grafica",
+    "gráfica",
+    "integrada",
+    "dedicada",
+    "nvidia",
+    "amd",
+    "intel",
+    "fps",
+    "lento",
+    "tirones",
+    "opengl",
+    "driver"
+   ],
+   "causa": "Los portátiles y PCs con dos gráficas suelen mandar Java a la integrada (la débil). El juego va con pocos FPS, a tirones, o falla al crear la ventana.",
+   "pasos": [
+    "Abre el Diagnóstico: si detecta dos gráficas te ofrece «Usar gráfica dedicada» con un botón.",
+    "También puedes activarlo en las opciones de la instancia → «Tarjeta gráfica potente».",
+    "Actualiza el driver de tu gráfica desde la web de NVIDIA, AMD o Intel (mejor instalación en limpio).",
+    "Si el fallo sigue, quita shaders y mods de rendimiento para descartar que sean la causa."
+   ],
+   "ir": [
+    {
+     "k": "diag",
+     "l": "Abrir Diagnóstico"
+    }
+   ]
+  },
+  {
+   "id": "antivirus",
+   "ic": "eye",
+   "t": "Antivirus o SmartScreen bloquea el launcher",
+   "q": [
+    "antivirus",
+    "smartscreen",
+    "defender",
+    "windows protege",
+    "bloqueado",
+    "virus",
+    "editor desconocido",
+    "falso positivo",
+    "exe"
+   ],
+   "causa": "Nova Launcher es un programa nuevo y sin firma de pago, así que Windows SmartScreen o tu antivirus pueden avisar de «editor desconocido» o bloquear la descarga de Java y de mods por precaución. Es un falso positivo habitual.",
+   "pasos": [
+    "En SmartScreen pulsa «Más información» y luego «Ejecutar de todas formas».",
+    "Si el antivirus pone en cuarentena algún archivo, restáuralo y añade la carpeta .nova y la del launcher a las exclusiones.",
+    "Descarga siempre el instalador desde la página oficial de Nova Launcher en GitHub.",
+    "Después de añadir la exclusión, vuelve a lanzar el juego para que se descargue lo que faltaba."
+   ],
+   "ir": []
+  },
+  {
+   "id": "red",
+   "ic": "globe",
+   "t": "Sin conexión o bloqueo de Cloudflare",
+   "q": [
+    "conexion",
+    "conexión",
+    "internet",
+    "red",
+    "cloudflare",
+    "bloqueo",
+    "proxy",
+    "vpn",
+    "dns",
+    "403",
+    "1020",
+    "descarga falla",
+    "timeout"
+   ],
+   "causa": "El launcher no alcanza los servidores de Mojang, de GitHub o de mods. A veces tu red, VPN o proxy hace que Cloudflare responda con un bloqueo («Error 1020», «Access denied») aunque tengas internet.",
+   "pasos": [
+    "Comprueba que otras webs cargan y reinicia el router si no.",
+    "Desactiva la VPN o el proxy un momento y prueba de nuevo; con algunas VPN Cloudflare bloquea las descargas.",
+    "Cambia el DNS de tu conexión a uno público (1.1.1.1 o 8.8.8.8) y reinicia el launcher.",
+    "Si ya descargaste la versión, puedes jugar sin conexión (con cuenta offline o la sesión guardada).",
+    "Abre el Diagnóstico para ver si «Conexión con Mojang» da aviso."
+   ],
+   "ir": [
+    {
+     "k": "diag",
+     "l": "Abrir Diagnóstico"
+    }
+   ]
+  },
+  {
+   "id": "ram",
+   "ic": "bolt",
+   "t": "Falta de memoria RAM",
+   "q": [
+    "ram",
+    "memoria",
+    "outofmemory",
+    "out of memory",
+    "gb",
+    "insuficiente",
+    "lento",
+    "se congela",
+    "heap",
+    "gc"
+   ],
+   "causa": "Minecraft se queda sin memoria: has asignado poca RAM para tus mods, o demasiada para lo que tiene tu PC, y el sistema no puede dársela.",
+   "pasos": [
+    "Abre las opciones de la instancia y pon entre 3 y 6 GB (más con muchos mods o shaders), sin pasar de la mitad de tu RAM total.",
+    "Cierra el navegador y otros programas pesados antes de jugar.",
+    "Baja la distancia de renderizado y quita shaders si el juego sigue justo.",
+    "El Diagnóstico te dice cuánta RAM tienes libre ahora mismo."
+   ],
+   "ir": [
+    {
+     "k": "diag",
+     "l": "Abrir Diagnóstico"
+    },
+    {
+     "k": "inst",
+     "l": "Ir a Instancias"
+    }
+   ]
+  },
+  {
+   "id": "mod",
+   "ic": "puzzle",
+   "t": "Mod incompatible",
+   "q": [
+    "mod",
+    "mods",
+    "incompatible",
+    "mixin",
+    "fabric api",
+    "forge",
+    "crash",
+    "conflicto",
+    "version",
+    "dependencia",
+    "falta"
+   ],
+   "causa": "Uno de los mods no es para tu versión de Minecraft o de cargador, le falta una dependencia (casi siempre Fabric API) o choca con otro mod.",
+   "pasos": [
+    "Abre el gestor de mods de la instancia y fíjate en los que salen con aviso.",
+    "Instala Fabric API si usas Fabric: casi todos los mods la necesitan.",
+    "Desactiva los mods añadidos más recientemente y prueba; vuelve a activarlos de uno en uno para dar con el culpable.",
+    "Comprueba que cada mod es para tu versión exacta de Minecraft y para tu cargador (Fabric, Forge o NeoForge).",
+    "Usa «Revisar los mods antes de jugar» en Ajustes → Juego para que el launcher te avise."
+   ],
+   "ir": [
+    {
+     "k": "inst",
+     "l": "Ir a Instancias"
+    },
+    {
+     "k": "set",
+     "l": "Abrir Ajustes"
+    }
+   ]
+  },
+  {
+   "id": "cierra",
+   "ic": "game",
+   "t": "El juego se cierra al abrir",
+   "q": [
+    "cierra",
+    "se cierra",
+    "crash",
+    "cierre",
+    "no abre",
+    "no arranca",
+    "pantalla negra",
+    "se cuelga",
+    "codigo de salida",
+    "código de salida",
+    "error"
+   ],
+   "causa": "Minecraft arranca y se cierra solo a los pocos segundos. Puede ser un mod, la gráfica, un Java dañado, poca memoria o un antivirus; el registro suele decir cuál.",
+   "pasos": [
+    "Cuando se cierra, Nova analiza el registro y te enseña la causa probable: mira ese aviso y sigue su solución.",
+    "Prueba a jugar sin mods (o con una instancia nueva) para saber si el fallo viene de ellos.",
+    "Si no sale ninguna causa clara, usa «Abrir registro» y «Copiar» para enviarlo al pedir ayuda.",
+    "Prueba el modo seguro (sin el menú de Nova) por si fuera eso.",
+    "Revisa el Diagnóstico: RAM, Java, espacio en disco y gráfica."
+   ],
+   "ir": [
+    {
+     "k": "diag",
+     "l": "Abrir Diagnóstico"
+    },
+    {
+     "k": "con",
+     "l": "Ver la consola"
+    }
+   ]
+  },
+  {
+   "id": "seguro",
+   "ic": "play",
+   "t": "Menú de Nova en modo seguro",
+   "q": [
+    "modo seguro",
+    "seguro",
+    "sin menu de nova",
+    "sin nova",
+    "shift",
+    "menu de nova",
+    "minecraft normal",
+    "desactivar nova",
+    "fabric normal"
+   ],
+   "causa": "El modo seguro lanza Minecraft sin el menú de Nova (con Minecraft normal, o Fabric normal si la instancia es de Fabric). Sirve para saber si un fallo lo causa el menú. Nova también lo activa solo si el juego se cierra con error al arrancar con el menú.",
+   "pasos": [
+    "Mantén Shift al pulsar «Lanzar juego» para jugar una vez en modo seguro.",
+    "Para dejarlo fijo: opciones de la instancia → Menú de Nova → «Jugar sin el menú de Nova».",
+    "Si en modo seguro no falla, el problema está en el menú: envía el informe que se guarda en la carpeta de errores.",
+    "Para volver a la normalidad, pon el menú de Nova en «Activado»."
+   ],
+   "ir": [
+    {
+     "k": "inst",
+     "l": "Ir a Instancias"
+    }
+   ]
+  },
+  {
+   "id": "cuenta",
+   "ic": "user",
+   "t": "La sesión de Microsoft ha caducado",
+   "q": [
+    "cuenta",
+    "sesion",
+    "sesión",
+    "microsoft",
+    "login",
+    "iniciar sesion",
+    "caducada",
+    "invalid session",
+    "autenticacion",
+    "mojang",
+    "401"
+   ],
+   "causa": "La sesión de tu cuenta de Microsoft ha caducado, o los servidores de Mojang no respondían, y el juego no puede verificar quién eres.",
+   "pasos": [
+    "Abre Ajustes → Cuenta y vuelve a iniciar sesión con Microsoft.",
+    "Comprueba que tu reloj y tu fecha están en hora y que tienes conexión.",
+    "Si los servidores de Mojang están caídos, espera unos minutos y prueba otra vez."
+   ],
+   "ir": [
+    {
+     "k": "set",
+     "l": "Abrir Ajustes"
+    }
+   ]
+  }
+ ]
+}

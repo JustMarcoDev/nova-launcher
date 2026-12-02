@@ -11,6 +11,8 @@ mock.logrosGet = { cats: [['jugar', 'Jugar']], tiers: {}, got: 1, total: 4, pts:
   { id: 'nt', cat: 'jugar', tier: 's', name: 'Logro secreto', desc: 'Sigue jugando para descubrirlo', secret: true, got: false, t: 0, seen: true, have: 0, goal: 0, pct: 0, pts: 25 },
   { id: 'mc:story/mine_stone', cat: 'mc', tier: 'b', bonus: true, name: 'Edad de piedra', desc: 'Avance de Minecraft · Historia', got: true, t: 1700000000000, seen: true, have: 1, goal: 1, pct: 100, pts: 10 },
   { id: 'plat', cat: 'plat', tier: 'p', name: 'Platino de Nova', desc: 'Consigue todos los demás logros', got: false, t: 0, seen: true, have: 1, goal: 3, pct: 33, pts: 200 }] };
+mock.ayudaGet = { items: JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'ayuda.json'), 'utf8')).items.filter(x => ['ram', 'antivirus'].includes(x.id)) };
+mock.perfilGet = { name: 'Marco_1', type: 'offline', ms: 36e5 * 12, sessions: 6, inst: { name: 'Survival', ms: 36e5 * 8 }, ver: { name: '1.21.4', ms: 36e5 * 9 }, got: 1, total: 4, plat: { got: false, t: 0, name: 'Platino de Nova' }, favs: [{ id: 'j1', name: 'Primer paso', desc: 'x', tier: 'b', cat: 'jugar', t: 0 }] };
 mock.worldLast = { inst: 'i1', name: 'Mundo de prueba', instName: 'Instancia', date: 123, mc: '1.21.4', ld: 'Vanilla' };
 const EV = {}, api = new Proxy({ on(c, f) { EV[c] = f; }, win() {}, zoom() {}, folder() {}, open() {}, filePath: () => '' }, { get: (t, k) => k in t ? t[k] : async () => (k in mock ? JSON.parse(JSON.stringify(mock[k])) : (k === 'http' ? Promise.reject(new Error('sin red')) : undefined)) });
 const dom = new JSDOM(inline(), { runScripts: 'dangerously', pretendToBeVisual: true, url: 'file:///x/index.html', virtualConsole: vc, beforeParse(w) {
@@ -20,12 +22,26 @@ const dom = new JSDOM(inline(), { runScripts: 'dangerously', pretendToBeVisual: 
 const w = dom.window, sleep = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   await sleep(1500);
-  const need = ['home', 'vers', 'mods', 'srv', 'inst', 'con', 'soc', 'set', 'sk', 'sta', 'mun', 'lgr'];
+  const need = ['home', 'vers', 'mods', 'srv', 'inst', 'con', 'soc', 'set', 'sk', 'sta', 'mun', 'lgr', 'ayu', 'prf'];
   for (const p of need) { const b = w.document.querySelector(`nav [data-p=${p}]`); if (!b) { errors.push('falta el botón de ' + p); continue; } b.click(); await sleep(150); if (!w.document.getElementById(p).classList.contains('on')) errors.push('no se abre la pestaña ' + p); }
   await sleep(500);
   for (const id of ['vers', 'inst', 'mods', 'mun', 'lgr']) { const l = w.document.querySelector('#' + id + '>.skld'); if (!l) errors.push('Pantalla de carga: falta en ' + id); else if (!l.hidden) errors.push('Pantalla de carga: se queda puesta en ' + id); }
   w.eval("LG.cat='mc';lgPaint()"); if (!/Edad de piedra|Stone Age/.test(w.document.getElementById('lgp').textContent)) errors.push('Logros: la pestaña de Minecraft no enseña los avances'); w.eval("LG.cat='all';lgPaint()");
   if (w.document.querySelectorAll('#lgp .lgc').length < 3) errors.push('Logros: la pestaña no pinta las tarjetas');
+  // Ayuda: lista, buscador, y «Cómo arreglarlo» abre la entrada de la causa
+  w.document.querySelector('nav [data-p=ayu]').click(); await sleep(400);
+  if (w.document.querySelectorAll('#ayl .ayi').length !== 2) errors.push('Ayuda: no pinta las entradas');
+  w.eval("openAyuda('ram')"); await sleep(100);
+  if (!w.document.querySelector('#ayl .ayi.on[data-id=ram]')) errors.push('Ayuda: openAyuda no despliega la entrada de la causa');
+  { const q = w.document.getElementById('ayq'); q.value = 'smartscreen'; q.dispatchEvent(new w.Event('input')); if (w.document.querySelectorAll('#ayl .ayi').length !== 1) errors.push('Ayuda: el buscador no filtra'); q.value = 'zzzz'; q.dispatchEvent(new w.Event('input')); if (!w.document.querySelector('#ayl .aye')) errors.push('Ayuda: sin resultados no avisa'); q.value = ''; q.dispatchEvent(new w.Event('input')); }
+  // Perfil: datos, favoritos y selector
+  w.document.querySelector('nav [data-p=prf]').click(); await sleep(500);
+  if (w.document.querySelectorAll('#pfp .pft').length !== 4) errors.push('Perfil: no pinta las 4 cifras');
+  if (w.document.querySelectorAll('#pfp .pff:not(.no)').length !== 1 || w.document.querySelectorAll('#pfp .pff.no').length !== 2) errors.push('Perfil: los 3 huecos de favoritos no salen bien');
+  if (w.document.getElementById('pfn').textContent !== 'Marco_1') errors.push('Perfil: no enseña el nombre');
+  w.document.getElementById('pfe').click(); await sleep(300);
+  if (w.document.querySelectorAll('#pfl .pfo').length !== 1) errors.push('Perfil: el selector solo debe ofrecer logros conseguidos');
+  w.document.querySelector('#mdl [data-x]').click(); await sleep(50);
   for (const s of w.document.querySelectorAll('#sn button')) { try { s.click(); } catch (e) { errors.push('ajustes: ' + e.message); } await sleep(10); }
   // Ajustes → Menú de Nova: pinta las opciones, ya no hay editor del HUD, y «Añadir fondo» elige el fondo nuevo
   { mock.nmenuGet = { cfg: { hud: { fps: { on: true, x: 0.5, y: 0.5, s: 1 } } }, mtime: 1, bgs: [{ id: 'hole', name: 'Agujero negro' }], accents: ['#8b6cff'], accentVals: [-7639809] };
@@ -247,5 +263,5 @@ const w = dom.window, sleep = ms => new Promise(r => setTimeout(r, ms));
     else { const base = new Set(JSON.parse(fs.readFileSync(bf, 'utf8'))), nuevos = [...seen].filter(t => !base.has(t)); if (nuevos.length) { errors.push('Textos sin traducir (añádelos a lang/*.js; si son datos y no hay que traducirlos, a tests/lang-baseline.json):\n    · ' + nuevos.slice(0, 25).join('\n    · ')); } }
   }
   if (errors.length) { console.log('FALLOS en la interfaz:'); errors.forEach(e => console.log(' ✕ ' + e)); process.exit(1); }
-  console.log('Interfaz correcta: arranca, abre las 12 pestañas y los ajustes sin errores'); process.exit(0);
+  console.log('Interfaz correcta: arranca, abre las 14 pestañas y los ajustes sin errores'); process.exit(0);
 })();

@@ -106,5 +106,55 @@ async function sendUsage(ins) {
   } catch { return false; }
 }
 
+// ---- Página de ayuda (assets/ayuda.json + ayuda.json firmado de la release «recursos») ----
+// Cada entrada: {id, ic, t, q:[palabras], causa, pasos:[…], ir:[{k,l}]}. Las del launcher van en assets/ayuda.json (traducidas en lang/). La release «recursos»
+// puede traer un ayuda.json firmado con entradas nuevas o corregidas (se mezcla por id; sin conexión o con firma mala se usa solo la local).
+const AYUDA_URL = 'https://github.com/JustMarcoDev/nova-launcher/releases/download/recursos/ayuda.json';
+/** Entrada de la ayuda que corresponde a cada causa que detecta diagnose() (juego.js). */
+const AYUDA_CAUSA = { ram: 'ram', java: 'java', mods: 'mod', auth: 'cuenta', gpu: 'gpu', native: 'cierra', unknown: 'cierra' };
+const ayudaCausa = id => AYUDA_CAUSA[String(id || '')] || '';
+/** Entrada de la ayuda para un aviso del Diagnóstico (por su título), o ''. */
+function ayudaCheck(t) {
+  t = String(t || '');
+  if (/gráfica|gráfico/i.test(t)) return 'gpu';
+  if (/Java/i.test(t)) return 'java';
+  if (/RAM|memoria/i.test(t)) return 'ram';
+  if (/conexión/i.test(t)) return 'red';
+  if (/Fabric API|Mods en/i.test(t)) return 'mod';
+  if (/cuenta/i.test(t)) return 'cuenta';
+  return '';
+}
+function ayudaNorm(j) {
+  if (!j || typeof j !== 'object' || !Array.isArray(j.items)) return [];
+  const S = (x, n) => (typeof x === 'string' ? x : '').slice(0, n);
+  const out = [];
+  for (const it of j.items.slice(0, 80)) {
+    if (!it || typeof it !== 'object' || !/^[\w-]{1,30}$/.test(String(it.id || ''))) continue;
+    const t = S(it.t, 120), causa = S(it.causa, 700);
+    const pasos = (Array.isArray(it.pasos) ? it.pasos : []).map(x => S(x, 400)).filter(Boolean).slice(0, 12);
+    if (!t || !causa || !pasos.length) continue;
+    const ir = (Array.isArray(it.ir) ? it.ir : []).filter(g => g && ['diag', 'set', 'inst', 'con', 'mods'].includes(g.k) && typeof g.l === 'string').map(g => ({ k: g.k, l: S(g.l, 60) })).slice(0, 3);
+    out.push({ id: String(it.id), ic: /^[\w-]{1,20}$/.test(String(it.ic || '')) ? String(it.ic) : 'info', t, q: (Array.isArray(it.q) ? it.q : []).map(x => S(x, 40).toLowerCase()).filter(Boolean).slice(0, 30), causa, pasos, ir });
+  }
+  return out;
+}
+function ayudaLocal() { try { return ayudaNorm(JSON.parse(fs.readFileSync(path.join(R.APP || path.join(__dirname, '..'), 'assets', 'ayuda.json'), 'utf8'))); } catch { return []; } }
+/** Mezcla (por id) la lista del launcher con la remota: la remota gana y las ids nuevas se añaden al final. */
+function ayudaMerge(local, remote) {
+  const m = new Map(local.map(x => [x.id, x]));
+  for (const x of remote) m.set(x.id, x);
+  return [...m.values()];
+}
+let ayudaMem = null, ayudaMemT = 0;
+async function ayudaGet() {
+  if (ayudaMem && Date.now() - ayudaMemT < 600e3) return ayudaMem;
+  const local = ayudaLocal();
+  let remote = [];
+  try { if (R.firmadoCache) remote = ayudaNorm(await R.firmadoCache('ayuda', AYUDA_URL, 6 * 3600e3, 10 * 60e3)); } catch {}
+  ayudaMem = { items: ayudaMerge(local, remote), remote: remote.length }; ayudaMemT = Date.now();
+  return ayudaMem;
+}
+ipcMain.handle('ayuda:get', () => ayudaGet());
+
 // Lo que usan otros módulos
-Object.assign(R, { logErr, withLog, sendCrashReport, sendUsage });
+Object.assign(R, { logErr, withLog, sendCrashReport, sendUsage, ayudaCausa, ayudaCheck, ayudaNorm, ayudaMerge });

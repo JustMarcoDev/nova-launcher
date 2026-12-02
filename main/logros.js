@@ -198,11 +198,12 @@ function evt(key, n = 1) {
   save(); soon();
 }
 
-ipcMain.handle('logros:get', async () => {
+const logrosGet = async () => {
   const m = await inputs(), list = C.ALL.map(d => C.view(d, m, st.unlocked[d.id])), mc = C.MCDEFS.map(d => C.view(d, { [d.key]: m.mcDone.has(d.adv) ? 1 : 0 }, st.unlocked[d.id]));
   const got = list.filter(x => x.got);
   return { cats: [...C.CATS, ['mc', 'Minecraft']], tiers: C.TIERS, list: [...list, ...mc], got: got.length, total: list.length, pts: got.reduce((a, x) => a + x.pts, 0), ptsTotal: list.reduce((a, x) => a + x.pts, 0), plat: !!st.unlocked[C.PLAT.id], mcGot: mc.filter(x => x.got).length, mcTotal: mc.length };
-});
+};
+ipcMain.handle('logros:get', logrosGet);
 ipcMain.handle('logros:seen', () => { let ch = false; for (const k of Object.keys(st.unlocked)) if (st.unlocked[k].seen === false) { st.unlocked[k].seen = true; ch = true; } if (ch) save(); return true; });
 
 // Al arrancar (sin competir con la ventana): si la versión cambió desde la última vez, es una actualización; después se mira todo
@@ -212,4 +213,4 @@ setTimeout(() => {
   evalNow().catch(() => {});
 }, 4000);
 
-Object.assign(R, { logroEvt: evt, logroSoon: soon, logrosGameWrite: () => gameWrite() });
+Object.assign(R, { logroEvt: evt, logroSoon: soon, logrosGameWrite: () => gameWrite(), logrosGet });
