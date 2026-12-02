@@ -21,18 +21,21 @@ public class NovaPauseScreen extends Screen {
     protected void init() {
         NovaTitleScreen.ensure(client);
         int cx = width / 2, bw = Math.min(124, width - 20), bh = 16, gap = 3;
-        int total = 6 * bh + 5 * gap + 3;                       // volver · logros/estadísticas · ajustes · HUD · launcher · salir
+        int total = 7 * bh + 6 * gap + 3;                       // volver · avances/estadísticas · logros · ajustes · HUD · launcher · salir
         int y = Math.max(34, (height - total) / 2 + 6), x = cx - bw / 2;
         int half = (bw - gap) / 2;
 
         addDrawableChild(new NovaButton(x, y, bw, bh, Text.literal(tr("Volver al juego")), NovaGfx.I_CHECK, NovaButton.PRIMARY, b -> client.setScreen(null)));
         y += bh + gap;
-        NovaButton adv = new NovaButton(x, y, half, bh, Text.literal(tr("Logros")), -1, NovaButton.NORMAL,
+        NovaButton adv = new NovaButton(x, y, half, bh, Text.literal(tr("Avances")), -1, NovaButton.NORMAL,
                 b -> client.setScreen(new AdvancementsScreen(client.player.networkHandler.getAdvancementHandler())));
         NovaButton st = new NovaButton(x + half + gap, y, bw - half - gap, bh, Text.literal(tr("Estadísticas")), -1, NovaButton.NORMAL,
                 b -> client.setScreen(new StatsScreen(this, client.player.getStatHandler())));
         adv.active = client.player != null; st.active = client.player != null;
         addDrawableChild(adv); addDrawableChild(st);
+        y += bh + gap;
+        addDrawableChild(new NovaButton(x, y, bw, bh, Text.literal(tr("Logros")), NovaGfx.I_TROPHY, NovaButton.NORMAL,
+                b -> client.setScreen(new NovaAchScreen(this))).tip(tr("Logros"), tr("Tus logros de Nova Launcher")));
         y += bh + gap;
         addDrawableChild(new NovaButton(x, y, bw, bh, Text.literal(tr("Ajustes")), NovaGfx.I_GEAR, NovaButton.NORMAL,
                 b -> client.setScreen(new OptionsScreen(this, client.options))));
@@ -67,7 +70,7 @@ public class NovaPauseScreen extends Screen {
     public void render(DrawContext c, int mx, int my, float delta) {
         super.render(c, mx, my, delta);   // fondo del juego + botones
         String t = tr("Juego en pausa");
-        int ty = Math.max(14, Math.max(34, (height - (6 * 16 + 5 * 3 + 3)) / 2 + 6) - 18);
+        int ty = Math.max(14, Math.max(34, (height - (7 * 16 + 6 * 3 + 3)) / 2 + 6) - 18);
         if (NovaGfx.ok) {
             try { NovaGfx.text(client, t, 9f, 0xFFFFFFFF, true).draw(c, width / 2 - NovaGfx.text(client, t, 9f, 0xFFFFFFFF, true).w() / 2, ty, 1f); return; }
             catch (Throwable e) { NovaGfx.ok = false; }

@@ -62,7 +62,7 @@ final class NovaGfxCore {
 
     static final int I_USER = 0, I_GEAR = 1, I_CLOSE = 2, I_EARTH = 6, I_NOVA = 8, I_REALMS = 10, I_USERS = 11, I_CHECK = 12, I_PLUS = 13, I_HEAD = 14, I_EDIT = 15, I_SWAP = 16, I_TRASH = 17, I_FOLDER = 18, I_RESIZE = 19, I_SERVER = 20, I_PLAY = 21, I_BOLT = 22, I_MODS = 23,
             I_GAUGE = 24, I_CURSOR = 25, I_PIN = 26, I_KEYS = 27, I_SWITCH = 28, I_SHIELD = 29, I_FLASK = 30, I_CLOCK = 31, I_COMPASS = 32, I_HOURGLASS = 33,
-            I_DOWNLOAD = 34, I_UPDATE = 35, I_TROPHY = 36, I_STAR = 37, I_CAMERA = 38, I_BELL = 39;
+            I_DOWNLOAD = 34, I_UPDATE = 35, I_TROPHY = 36, I_STAR = 37, I_CAMERA = 38, I_BELL = 39, I_LOCK = 40;
 
     static void person(Graphics2D g, double cx, double top, double s) {
         g.fill(new Ellipse2D.Double(cx - 0.17 * s, top, 0.34 * s, 0.34 * s));
@@ -390,6 +390,14 @@ final class NovaGfxCore {
                 q.draw(new Line2D.Double(0.5, 0.11, 0.5, 0.2));
                 break;
             }
+            case I_LOCK: {   // candado (logro secreto)
+                duo(q, new RoundRectangle2D.Double(0.2, 0.44, 0.6, 0.42, 0.1, 0.1), argb);
+                Path2D sk = new Path2D.Double(); sk.moveTo(0.33, 0.44); sk.lineTo(0.33, 0.32); sk.quadTo(0.33, 0.13, 0.5, 0.13); sk.quadTo(0.67, 0.13, 0.67, 0.32); sk.lineTo(0.67, 0.44);
+                q.setStroke(st(W)); q.draw(sk);
+                q.fill(new Ellipse2D.Double(0.455, 0.57, 0.09, 0.09));
+                q.setStroke(st(0.06)); q.draw(new Line2D.Double(0.5, 0.63, 0.5, 0.73));
+                break;
+            }
             case I_HEAD: {
                 java.awt.image.BufferedImage h = NovaSkin.head;
                 if (h == null) { person(q, 0.5, 0.1, 0.8); break; }
@@ -603,6 +611,49 @@ final class NovaGfxCore {
             icon(g2, icon, tx + ts * 0.2, ty + ts * 0.2, ts * 0.6, 0xFFFFFFFF);
             g2.dispose();
         }
+        return im;
+    }
+
+    /** Tarjeta de un logro: fondo, placa con el icono y barra de progreso (pct de 0 a 100; negativo = sin barra). Conseguido = con el color de su rareza; pendiente = apagada. */
+    static BufferedImage achCard(int w, int h, int tint, int icon, boolean got, int pct, int s) {
+        BufferedImage im = new BufferedImage(w * s, h * s, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = g2(im);
+        double W = w * s, H = h * s, rr = 5 * s;
+        Shape box = new RoundRectangle2D.Double(0, 0, W, H, 2 * rr, 2 * rr);
+        g.setPaint(new GradientPaint(0, 0, col(got ? shade(tint, 0.20f, 0xF2) : 0xE61A1A2C), 0, (float) H, col(got ? shade(tint, 0.07f, 0xF4) : 0xE6101020)));
+        g.fill(box);
+        Shape old = g.getClip();
+        g.setClip(box);
+        if (got) {
+            g.setPaint(new GradientPaint(0, 0, a(tint | 0xFF000000, 0.20f), (float) (W * 0.55), 0, a(tint | 0xFF000000, 0f)));
+            g.fill(new Rectangle2D.Double(0, 0, W * 0.55, H));
+        }
+        g.setPaint(new GradientPaint(0, 0, new Color(255, 255, 255, 18), 0, (float) (H * 0.4), new Color(255, 255, 255, 0)));
+        g.fill(new Rectangle2D.Double(0, 0, W, H * 0.4));
+        g.setClip(old);
+        float sw = Math.max(1f, s * 0.7f);
+        g.setStroke(new BasicStroke(sw));
+        g.setPaint(got ? col(shade(tint, 1.1f, 0xB0)) : new Color(255, 255, 255, 36));
+        g.draw(new RoundRectangle2D.Double(sw / 2, sw / 2, W - sw, H - sw, 2 * rr - sw, 2 * rr - sw));
+        double ts = Math.min(H - 10 * s, 26 * s), tx = 6 * s, ty = (H - ts) / 2;
+        Shape tile = new RoundRectangle2D.Double(tx, ty, ts, ts, 9 * s, 9 * s);
+        g.setPaint(new GradientPaint(0, (float) ty, got ? col(shade(tint, 0.60f, 0xFF)) : col(0xFF24243C), 0, (float) (ty + ts), got ? col(shade(tint, 0.30f, 0xFF)) : col(0xFF181828)));
+        g.fill(tile);
+        g.setStroke(new BasicStroke(sw));
+        g.setPaint(got ? col(shade(tint, 1.1f, 0xB0)) : new Color(255, 255, 255, 30));
+        g.draw(new RoundRectangle2D.Double(tx + sw / 2, ty + sw / 2, ts - sw, ts - sw, 9 * s - sw, 9 * s - sw));
+        double bx = (6 + 26 + 7) * s, bw = W - bx - 8 * s, by = H - 8 * s, bh = 3 * s;
+        if (pct >= 0 && bw > 4 * s) {
+            g.setColor(new Color(255, 255, 255, 30));
+            g.fill(new RoundRectangle2D.Double(bx, by, bw, bh, bh, bh));
+            int pp = got ? 100 : Math.min(100, pct);
+            if (pp > 0) { g.setColor(col(got ? shade(tint, 1.0f, 0xFF) : shade(tint, 0.85f, 0xC8))); g.fill(new RoundRectangle2D.Double(bx, by, Math.max(bh, bw * pp / 100.0), bh, bh, bh)); }
+        }
+        g.dispose();
+        Graphics2D g2 = g2(im);
+        icon(g2, icon, tx + ts * 0.2, ty + ts * 0.2, ts * 0.6, got ? 0xFFFFFFFF : 0x88FFFFFF);
+        if (got) icon(g2, I_CHECK, W - 15 * s, 5 * s, 9 * s, col(shade(tint, 1.15f, 0xFF)).getRGB());
+        g2.dispose();
         return im;
     }
 

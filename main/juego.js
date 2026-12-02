@@ -173,7 +173,7 @@ async function playGame(opts) {
       : 'Nova: el menú de Nova solo está disponible en Nova y Fabric; ' + ins.ld + ' usa el menú normal.\n';
     if (nova) { fondosScan().catch(() => {}); fondosWatch(); novaServersWrite(cfg.myServers); novaAccountsWrite(); }
     const mkey = marcas.newKey();
-    if (nova) { try { R.novaAccSync(cfg); R.novaAvisosReset(); } catch {} }
+    if (nova) { try { R.novaAccSync(cfg); R.novaAvisosReset(); R.logrosGameWrite().catch(() => {}); } catch {} }
     if (nova) o.customArgs.push('-Dnova.off=' + (R.novaOffList ? R.novaOffList().join(',') : ''), '-Dnova.key=' + mkey, '-Dnova.dir=' + novaDir(), '-Dnova.skin=' + (await novaSkinFor(act)).file, '-Dnova.premium=' + (act.type === 'microsoft' ? '1' : '0'), '-Dnova.presence=' + (R.novaOff && R.novaOff('presence') ? '' : process.env.NOVA_PRESENCE || (() => { try { return require('../package.json').novaPresence || ''; } catch { return ''; } })()), '-Dnova.user=' + act.name, '-Dnova.bg=' + (novaBg() || ''), '-Dnova.bg2=' + (novaBg('nova-nebulosa.nvb') || ''), '-Dnova.bg3=' + (novaBg('nova-earth.nvb') || ''), '-Dnova.lowpower=' + (LOWRAM ? 'true' : 'false'), '-Dfabric.addMods=' + nj, '-Dnova.version=' + app.getVersion(), ...(R.batteryNow && R.batteryNow() ? ['-Dnova.battery=true'] : []), ...(R.clipsEnabled && R.clipsEnabled() ? ['-Dnova.clips=true'] : []), '-Dnova.mc=' + String(ins.mc).replace(/[^\w.-]/g, ''), ...(novaNews() ? ['-Dnova.news=' + novaNews()] : []), '-Dnova.loader=' + (ins.ld === 'Fabric' ? 'Fabric' : 'Nova'));
     if (nova && extra.length) o.customArgs.push(...extra);
     if (ins.ld === 'Forge' || ins.ld === 'NeoForge') o.version.custom = await forge(ins.ld, ins.mc, java, ins.loaderVersion);

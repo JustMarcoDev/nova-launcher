@@ -48,8 +48,8 @@ final class NovaSelfTest {
         return f.get(20, TimeUnit.SECONDS);
     }
 
-    /** La pantalla de título la llama una vez en init(): main = ejecutor del hilo del juego; cur = nombre de la pantalla abierta; pause = abre el menú de pausa de Nova; hud = abre el editor del HUD. */
-    static void start(Executor main, Supplier<String> cur, Runnable pause, Runnable hud) {
+    /** La pantalla de título la llama una vez en init(): main = ejecutor del hilo del juego; cur = nombre de la pantalla abierta; pause = abre el menú de pausa de Nova; hud = abre el editor del HUD; ach = abre la pantalla de logros. */
+    static void start(Executor main, Supplier<String> cur, Runnable pause, Runnable hud, Runnable ach) {
         if (!ON || started) return;
         started = true;
         Thread t = new Thread(() -> {
@@ -94,6 +94,18 @@ final class NovaSelfTest {
                     log(tab == 0 ? "SHOT hud" : "SHOT hudjuego"); Thread.sleep(2500);
                 }
                 onMain(main, () -> { NovaHudPanel.tab = NovaHudPanel.T_EL; return 1; });
+
+                // pantalla de logros (con datos de ejemplo: se comprueba que el lector entiende el formato)
+                NovaAchCore.demo();
+                NovaAchCore.Doc ad = NovaAchCore.doc();
+                if (ad == null || ad.list.size() != 9 || ad.plat == null || NovaAchCore.filter(ad, "mods", "").size() != 3 || NovaAchCore.filter(ad, "", "g").size() != 3) { fail("el lector de logros.json no entiende el formato"); return; }
+                onMain(main, () -> { ach.run(); return 1; });
+                Thread.sleep(1800);
+                s = onMain(main, cur);
+                if (s == null || !s.endsWith("NovaAchScreen")) { fail("no se abrió NovaAchScreen sino " + s); return; }
+                Thread.sleep(800);
+                log("ACH OK");
+                log("SHOT ach"); Thread.sleep(2500);
                 log("PASS");
                 Runtime.getRuntime().halt(0);
             } catch (Throwable e) {

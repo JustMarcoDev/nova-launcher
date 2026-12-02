@@ -100,7 +100,14 @@ final class NovaLang {
         p("Sin afiliación, respaldo ni distribución de Mojang o Microsoft", "Not affiliated with, endorsed or distributed by Mojang or Microsoft", "Non affilié à Mojang ou Microsoft, ni approuvé ou distribué par eux", "Nicht mit Mojang oder Microsoft verbunden und nicht von ihnen unterstützt oder vertrieben", "Non affiliato a Mojang o Microsoft, né approvato o distribuito da loro", "Sem afiliação, aprovação ou distribuição da Mojang ou da Microsoft");
         p("Agujero negro", "Black hole", "Trou noir", "Schwarzes Loch", "Buco nero", "Buraco negro");
         p("Volver al juego", "Back to game", "Retour au jeu", "Zurück zum Spiel", "Torna al gioco", "Voltar ao jogo");
-        p("Logros", "Advancements", "Progrès", "Fortschritte", "Progressi", "Conquistas");
+        p("Logros", "Achievements", "Succès", "Erfolge", "Obiettivi", "Conquistas");
+        p("Avances", "Advancements", "Progrès", "Fortschritte", "Progressi", "Avanços");
+        p("Todos", "All", "Tous", "Alle", "Tutti", "Todos");
+        p("Todas", "All", "Toutes", "Alle", "Tutte", "Todas");
+        p("Conseguido el {0}", "Unlocked on {0}", "Obtenu le {0}", "Freigeschaltet am {0}", "Ottenuto il {0}", "Conquistado em {0}");
+        p("Abre el juego desde Nova Launcher para ver tus logros", "Open the game from Nova Launcher to see your achievements", "Ouvre le jeu depuis Nova Launcher pour voir tes succès", "Starte das Spiel über Nova Launcher, um deine Erfolge zu sehen", "Apri il gioco da Nova Launcher per vedere i tuoi obiettivi", "Abra o jogo pelo Nova Launcher para ver suas conquistas");
+        p("Ningún logro con estos filtros", "No achievements match these filters", "Aucun succès avec ces filtres", "Keine Erfolge mit diesen Filtern", "Nessun obiettivo con questi filtri", "Nenhuma conquista com esses filtros");
+        p("Tus logros de Nova Launcher", "Your Nova Launcher achievements", "Tes succès Nova Launcher", "Deine Nova-Launcher-Erfolge", "I tuoi obiettivi di Nova Launcher", "Suas conquistas do Nova Launcher");
         p("Estadísticas", "Statistics", "Statistiques", "Statistiken", "Statistiche", "Estatísticas");
         p("Abrir launcher", "Open launcher", "Ouvrir le launcher", "Launcher öffnen", "Apri il launcher", "Abrir o launcher");
         p("Guardar y salir", "Save and quit", "Enregistrer et quitter", "Speichern und beenden", "Salva ed esci", "Salvar e sair");

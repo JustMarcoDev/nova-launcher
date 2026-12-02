@@ -65,4 +65,18 @@ const adv = { 'minecraft:story/mine_stone': { done: true, criteria: { get_stone:
   'minecraft:story/smelt_iron': { done: false, criteria: { a: '2026-11-12 14:00:00 +0100' } }, 'minecraft:recipes/x': { done: true, criteria: {} }, DataVersion: 4000 };
 assert.deepStrictEqual(C.advDone(adv, t0), ['minecraft:story/mine_stone'], 'solo avances hechos, de nuestra lista y posteriores al reinicio');
 assert.deepStrictEqual(C.advDone(null, 0), []); assert.deepStrictEqual(C.advDone({ 'minecraft:story/mine_stone': { done: true, criteria: {} } }, 5), []);
+// ---- archivo para el juego (nova/logros.json) ----
+{
+  const m = { ...C.derive({ sessions: [{ mc: '1.21.1', ld: 'Vanilla', start: Date.UTC(2026, 10, 1, 3), ms: 36e5 }], insts: 1 }), unlockedCount: 2 };
+  const doc = C.gameDoc(m, { j1: { t: 5 }, nt: { t: 9 } }, s => (s === 'Primer paso' ? 'First step' : s), 'en', 123);
+  assert.strictEqual(doc.v, 1); assert.strictEqual(doc.total, C.DEFS.length); assert.strictEqual(doc.got, 2); assert.strictEqual(doc.t, 123);
+  assert.strictEqual(doc.list.length, C.DEFS.length); assert.strictEqual(doc.plat.id, 'plat'); assert(!doc.list.some(x => x.id === 'plat'));
+  const j1 = doc.list.find(x => x.id === 'j1'); assert.strictEqual(j1.n, 'First step'); assert(j1.got && j1.t === 5 && j1.pct === 100 && j1.i === 'play');
+  const old = doc.list.find(x => x.id === 'old'); assert(old.sec && old.n === '???' && old.i === 'lock' && !old.got, 'un secreto sin conseguir va tapado');
+  const nt = doc.list.find(x => x.id === 'nt'); assert(nt.got && !nt.sec && nt.n !== '???', 'un secreto conseguido se enseña');
+  const h10 = doc.list.find(x => x.id === 'h10'); assert(h10.have === 1 && h10.goal === 10 && h10.pct === 10, 'progreso 1/10');
+  assert.deepStrictEqual(Object.keys(doc.tiers), ['b', 's', 'g', 'p']); assert.strictEqual(doc.cats.length, C.CATS.length);
+  assert(JSON.stringify(doc).length < 60000, 'el archivo es pequeño');
+  JSON.parse(JSON.stringify(doc));
+}
 console.log('tests/logros.js: ' + C.DEFS.length + ' logros + platino, métricas, comprobación y secretos correctos');

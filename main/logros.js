@@ -5,7 +5,9 @@
 // La lista y las métricas están en logros-core.js (lógica pura, con pruebas).
 // =====================================================================================
 const { app, ipcMain } = require('electron');
-const fsp = require('fs').promises;
+const fs = require('fs');
+const fsp = fs.promises;
+const vm = require('vm');
 const path = require('path');
 const { R } = require('./compartido');
 const C = require('./logros-core');
@@ -127,6 +129,48 @@ ipcMain.handle('logros:aviso', (e, o) => {
   return true;
 });
 
+
+// ---- Archivo para el juego (nova/logros.json): lo escribe el launcher al abrir el juego y cada vez que se consigue un logro; el mod lo lee solo si cambió ----
+// Los textos se traducen aquí con el diccionario del idioma elegido (lang/<código>.js), porque el mod no conoce los idiomas del launcher.
+const langCache = new Map();
+function langCode() {
+  let v = ''; try { v = String((rd(path.join(root, 'config.json'), {}) || {}).lang || st.lang || ''); } catch {}
+  if (!v || v === 'auto') { try { v = app.getLocale() || 'es'; } catch { v = 'es'; } }
+  v = v.replace('_', '-');
+  const has = c => { try { return fs.existsSync(path.join(__dirname, '..', 'lang', c + '.js')); } catch { return false; } };
+  const low = v.toLowerCase();
+  const cand = [v, low === 'pt-br' ? 'pt-BR' : '', /^es-(?!es)/.test(low) ? 'es-419' : '', low.slice(0, 2)].filter(Boolean);
+  return cand.find(has) || 'es';
+}
+function langDict(code) {
+  if (code === 'es') return {};
+  if (langCache.has(code)) return langCache.get(code);
+  let d = {};
+  try {
+    const w = {};
+    vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'lang', code + '.js'), 'utf8'), { window: w }, { timeout: 500 });
+    d = (w.LANGS && w.LANGS[code] && w.LANGS[code].d) || {};
+  } catch {}
+  langCache.set(code, d);
+  return d;
+}
+let gameT = null, gameBusy = false;
+/** Escribe nova/logros.json (entero y renombrado, para que el mod nunca lea un archivo a medias). Sin m, calcula las métricas. */
+async function gameWrite(m) {
+  if (gameBusy) return false;
+  gameBusy = true;
+  try {
+    if (!m) m = await inputs();
+    m.unlockedCount = mainCount();
+    const code = langCode(), d = langDict(code);
+    const doc = C.gameDoc(m, st.unlocked, s => d[s] || s, code);
+    const f = path.join(R.novaDir(), 'logros.json'), tmp = f + '.tmp';
+    fs.mkdirSync(path.dirname(f), { recursive: true });
+    fs.writeFileSync(tmp, JSON.stringify(doc)); fs.renameSync(tmp, f);
+    return true;
+  } catch { return false; } finally { gameBusy = false; }
+}
+
 let busy = false, again = false;
 async function evalNow() {
   if (busy) { again = true; return []; }
@@ -140,6 +184,7 @@ async function evalNow() {
     }
     if (ids.length) save();
     for (const id of ids) announce(C.BY_ID.get(id), m);
+    if (ids.length && running.size) gameWrite(m).catch(() => {});   // el juego abierto ve el logro nuevo en la pantalla de Logros
     return ids;
   } finally { busy = false; if (again) { again = false; setTimeout(() => evalNow().catch(() => {}), 300); } }
 }
@@ -167,4 +212,4 @@ setTimeout(() => {
   evalNow().catch(() => {});
 }, 4000);
 
-Object.assign(R, { logroEvt: evt, logroSoon: soon });
+Object.assign(R, { logroEvt: evt, logroSoon: soon, logrosGameWrite: () => gameWrite() });

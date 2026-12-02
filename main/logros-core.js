@@ -225,4 +225,35 @@ function view(def, m, entry) {
   return { id: def.id, cat: def.cat, tier: def.tier, name: hide ? 'Logro secreto' : def.name, desc: hide ? 'Sigue jugando para descubrirlo' : def.desc, secret: def.secret, got, t: got ? entry.t : 0, seen: got ? entry.seen !== false : true, have: hide ? 0 : p.have, goal: hide ? 0 : p.goal, pct: hide ? 0 : p.pct, pts: TIERS[def.tier].pts, bonus: !!def.bonus };
 }
 
-module.exports = { TIERS, CATS, DEFS, PLAT, ALL, BY_ID, MCDEFS, MC_ADV, MC_CATS, derive, progress, check, checkMc, advTime, advDone, view };
+// ===== Archivo para el juego =====
+// nova/logros.json lo lee el mod (pantalla «Logros» del menú de Nova). Va ya traducido (el mod no sabe de idiomas del launcher) y con los secretos tapados.
+// Iconos: nombres que el mod convierte en su icono propio (NovaAchCore.icon).
+const ICONS = { jugar: 'play', inst: 'folder', mods: 'mods', online: 'server', media: 'camera', estilo: 'edit', cuidado: 'shield', plat: 'trophy' };
+const SECRET_NAME = '???', SECRET_DESC = 'Sigue jugando para descubrirlo';
+
+/**
+ * Documento de nova/logros.json. m = métricas (con `unlockedCount` puesto), unlocked = { id: {t} }, tr = traductor de textos (por defecto no traduce).
+ * Solo van los logros del launcher y el platino (los avances de Minecraft ya los enseña el propio juego).
+ */
+function gameDoc(m, unlocked = {}, tr = s => s, lang = 'es', now = Date.now()) {
+  const T = s => { try { return tr(s) || s; } catch { return s; } };
+  const mk = def => {
+    const e = unlocked[def.id], got = !!e, hide = def.secret && !got, p = progress(def, m);
+    return {
+      id: def.id, cat: def.cat, tier: def.tier,
+      n: hide ? SECRET_NAME : T(def.name), d: hide ? T(SECRET_DESC) : T(def.desc),
+      i: hide ? 'lock' : (ICONS[def.cat] || 'trophy'), got, t: got ? (+e.t || 0) : 0,
+      have: Math.floor(p.have), goal: def.goal, pct: got ? 100 : p.pct, sec: hide,
+    };
+  };
+  const list = DEFS.map(mk), plat = mk(PLAT);
+  const gotN = list.filter(x => x.got).length;
+  return {
+    v: 1, t: now, lang, got: gotN, total: list.length,
+    cats: CATS.map(([id, n]) => ({ id, n: T(n) })),
+    tiers: { b: T(TIERS.b.n), s: T(TIERS.s.n), g: T(TIERS.g.n), p: T(TIERS.p.n) },
+    plat, list,
+  };
+}
+
+module.exports = { gameDoc, ICONS, TIERS, CATS, DEFS, PLAT, ALL, BY_ID, MCDEFS, MC_ADV, MC_CATS, derive, progress, check, checkMc, advTime, advDone, view };
