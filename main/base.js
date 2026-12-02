@@ -11,7 +11,11 @@ const { S, R } = require('./compartido');
 
 const APP = path.join(__dirname, '..');   // carpeta de la app (donde están assets/, preload.js…)
 const root = path.join(app.getPath('appData'), '.nova');
-const cfgFile = path.join(root, 'config.json'), insFile = path.join(root, 'instances.json');
+// Perfiles por persona (perfiles-core.js): lo personal de cada perfil (cuentas, tema, ajustes, estadísticas, logros…) vive en .nova/perfiles/<id>/ y las instancias
+// y versiones descargadas son de todos. Aquí se elige el perfil de este arranque (migrando lo que había a «Principal» la primera vez).
+const PERFIL = require('./perfiles-core').boot(root, process.argv);
+const pdir = PERFIL.dir;
+const cfgFile = path.join(pdir, 'config.json'), insFile = path.join(root, 'instances.json');
 const DEF = { username: 'Jugador', ram: 4, javaPath: '', width: 1280, height: 720, fullscreen: false, jvmArgs: '', optimize: true, closeOnLaunch: false, cfKey: '', ms: null };
 const fsp = fs.promises, rmAsync = (p) => fsp.rm(p, { recursive: true, force: true });
 // Guardado seguro: se escribe en .tmp y se renombra; antes se guarda una copia .bak del archivo bueno. Si el archivo se estropea, rd recupera la copia.
@@ -51,7 +55,7 @@ const wr = (f, d) => {
   catch (e) { try { fs.rmSync(tmp, { force: true }); } catch {} fs.writeFileSync(f, txt); }
 };
 const load = () => ({ ...DEF, ...rd(cfgFile, {}) }), li = () => rd(insFile, []);
-const addInst = o => { const L = li(); let id = Date.now().toString(36); while (L.some(x => x.id === id)) id += Math.random().toString(36).slice(2, 4); const i = { id, ...o }; wr(insFile, [...L, i]); return i; };
+const addInst = o => { const L = li(); let id = Date.now().toString(36); while (L.some(x => x.id === id)) id += Math.random().toString(36).slice(2, 4); const i = { id, owner: PERFIL.id, ...o }; wr(insFile, [...L, i]); return i; };
 const FIRST = !fs.existsSync(cfgFile) && !fs.existsSync(insFile);
 if (rd(cfgFile, {}).hwaccel === false) app.disableHardwareAcceleration();
 // Modo bajo consumo (objetivo: el launcher por debajo de 1 GB de RAM). Por defecto se activa solo en PCs con 8 GB o menos.
@@ -82,4 +86,4 @@ const UPD = { owner: 'JustMarcoDev', repo: 'nova-launcher' };
 
 
 // Lo que usan otros módulos
-Object.assign(R, { APP, FIRST, LOWRAM, MAN, UPD, addInst, cfgFile, fsp, insFile, li, load, mv, mvSync, rd, rmAsync, root, running, send, single, wr });
+Object.assign(R, { pdir, perfilBoot: PERFIL, APP, FIRST, LOWRAM, MAN, UPD, addInst, cfgFile, fsp, insFile, li, load, mv, mvSync, rd, rmAsync, root, running, send, single, wr });

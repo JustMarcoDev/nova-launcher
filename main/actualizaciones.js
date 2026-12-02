@@ -49,14 +49,14 @@ ipcMain.handle('app:uninstall', async (e, o) => {
   const err = await shell.openPath(u);
   if (err) return { ok: false, why: err };
   const m = modoUnin(o);
-  if (m !== 'programa') await borrar(root, m === 'cuentas');
+  if (m !== 'programa') await borrar(root, m === 'cuentas', R.cfgFile);
   setTimeout(() => app.exit(0), 900);
   return { ok: true };
 });
 // Restablecer el launcher: borra todo (cuenta incluida) y se reinicia como la primera vez, con el asistente de bienvenida.
 ipcMain.handle('app:reset', async () => {
   if (R.running && R.running.size) return { ok: false, why: 'running' };
-  await borrar(root, false);
+  await borrar(root, false, R.cfgFile);
   app.relaunch(); setTimeout(() => app.exit(0), 300);
   return { ok: true };
 });

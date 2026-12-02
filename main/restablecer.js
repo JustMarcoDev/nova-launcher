@@ -23,10 +23,10 @@ function cuentasPremium(c) {
 
 const rm = p => fs.promises.rm(p, { recursive: true, force: true, maxRetries: 3, retryDelay: 150 }).catch(() => {});
 
-/** Borra todo lo de `root`. Con `conservar` ({cfg, skins}) deja config.json con las cuentas premium y la carpeta nova/skins. Devuelve true si conservó cuentas. */
-async function borrar(root, conservar) {
+/** Borra todo lo de `root` (también los perfiles; el siguiente arranque crea uno nuevo desde config.json). `cfgSrc` = config.json del perfil activo (de ahí salen las cuentas a conservar). Con `conservar` ({cfg, skins}) deja config.json con las cuentas premium y la carpeta nova/skins. Devuelve true si conservó cuentas. */
+async function borrar(root, conservar, cfgSrc) {
   let cfg = null;
-  if (conservar) { try { cfg = cuentasPremium(JSON.parse(fs.readFileSync(path.join(root, 'config.json'), 'utf8'))); } catch {} }
+  if (conservar) { try { cfg = cuentasPremium(JSON.parse(fs.readFileSync(cfgSrc || path.join(root, 'config.json'), 'utf8'))); } catch {} }
   let es = []; try { es = await fs.promises.readdir(root); } catch { return false; }
   for (const n of es) {
     const p = path.join(root, n);

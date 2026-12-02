@@ -153,6 +153,11 @@ if (ver !== pkg.version) bad('VER en js/base.js (' + ver + ') no coincide con pa
   const r = require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'ayuda.js')], { encoding: 'utf8' });
   if (r.status !== 0) bad('tests/ayuda.js falló:\n' + (r.stdout || '') + (r.stderr || '')); else console.log(r.stdout.trim());
 }
+// Perfiles por persona: migración, PIN, visibilidad, menú (lógica pura)
+{
+  const r = require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'perfiles.js')], { encoding: 'utf8' });
+  if (r.status !== 0) bad('tests/perfiles.js falló:\n' + (r.stdout || '') + (r.stderr || '')); else console.log(r.stdout.trim());
+}
 // Optimizar FPS: mods por cargador y ajustes de options.txt (lógica pura)
 {
   const r = require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'optimizar.js')], { encoding: 'utf8' });

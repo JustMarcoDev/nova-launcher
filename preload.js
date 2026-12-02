@@ -22,6 +22,7 @@ contextBridge.exposeInMainWorld('api', {
   importScan: () => r.invoke('import:scan'), importRun: d => r.invoke('import:run', d),
   settingsExport: o => r.invoke('settings:export', o), settingsImport: () => r.invoke('settings:import'),
   worldLast: () => r.invoke('world:last'), diag: id => r.invoke('diag:run', id), ayudaGet: () => r.invoke('ayuda:get'), perfilGet: () => r.invoke('perfil:get'), perfilFav: ids => r.invoke('perfil:fav', ids),
+  perfilesList: () => r.invoke('perfiles:list'), perfilesSelect: o => r.invoke('perfiles:select', o), perfilesAdd: o => r.invoke('perfiles:add', o), perfilesEdit: o => r.invoke('perfiles:edit', o), perfilesPin: o => r.invoke('perfiles:pin', o), perfilesDel: o => r.invoke('perfiles:del', o), perfilesHide: o => r.invoke('perfiles:hide', o),
   dqState: () => r.invoke('dq:state'), dqPause: on => r.invoke('dq:pause', on), dqCancel: () => r.invoke('dq:cancel'), dqLimit: mb => r.invoke('dq:limit', mb),
   prepRun: q => r.invoke('prep:run', q), cleanScan: () => r.invoke('clean:scan'), cleanRun: ids => r.invoke('clean:run', ids),
   dropInspect: p => r.invoke('drop:inspect', p), dropInstall: o => r.invoke('drop:install', o), filePath: f => { try { return webUtils.getPathForFile(f); } catch { return ''; } },

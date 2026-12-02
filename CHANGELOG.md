@@ -3,6 +3,19 @@
 Todo lo que cambia en cada versión de Nova Launcher y del menú de Nova (el mod), de la más nueva a la más antigua. La misma lista aparece dentro de la app, en **Ajustes → Acerca de**, y el flujo de publicación copia la entrada de cada versión a las notas de su release. Al sacar una versión nueva, añade su entrada `### x.y.z — Título` **al principio** de la lista.
 
 
+### 0.2.20-beta.6 · Logros en el juego, perfil, perfiles por persona y ayuda
+
+**Añadido**
+- Logros en el juego: el menú de Nova (título y pausa) tiene el botón «Logros» con una cuadrícula, filtros por categoría y rareza, barra de progreso global y el platino arriba. Los secretos salen como «???» hasta conseguirlos. El launcher escribe nova/logros.json al abrir el juego y con cada logro nuevo; el mod solo lo lee si cambió y fuera del hilo de render.
+- Pestaña «Perfil»: tu skin en 3D, nombre, horas totales, instancia y versión más jugadas, logros y platino. Eliges 3 logros favoritos (se guardan por cuenta) y el botón «Compartir» genera una imagen de 1080×1350 con el logo de Nova para copiar o guardar. Funciona sin conexión.
+- Perfiles por persona en el mismo PC: cada perfil tiene su carpeta con cuentas, tema, ajustes, menú de Nova, logros, estadísticas e instancias favoritas. Las instancias y versiones descargadas se comparten (no ocupan disco dos veces) y cada perfil puede ocultar las de los demás. Selector al abrir el launcher, PIN opcional de 4 cifras, botón «Cambiar de perfil» en la barra superior y gestión en Ajustes. Lo que había se migra a un perfil «Principal» sin perder nada.
+- Pestaña «Ayuda» con buscador y los problemas típicos (Java, gráfica integrada, antivirus/SmartScreen, sin conexión, falta de RAM, mod incompatible, el juego se cierra al abrir y menú de Nova en modo seguro), cada uno con causa y pasos. Se puede actualizar a distancia con un ayuda.json firmado. El análisis de cierres y el Diagnóstico enlazan con «Cómo arreglarlo» a la entrada de la causa detectada.
+
+**Ten en cuenta**
+- El PIN es una puerta del launcher, no cifra los archivos del disco.
+- Las estadísticas siguen siendo del PC: las sesiones antiguas (sin cuenta guardada) cuentan para todas las cuentas en el Perfil.
+- Al cambiar de perfil el launcher se reinicia con el otro perfil.
+
 ### 0.2.20-beta.5 · Animaciones más rápidas
 
 **Mejorado**

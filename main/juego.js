@@ -204,6 +204,7 @@ async function playGame(opts) {
     });
     l.on('data', d => { const t = String(d); mk(t); try { if (R.streamerGame) R.streamerGame.line(t, R.streamerGame.names); } catch {} try { lg.w.write(t.endsWith('\n') ? t : t + '\n'); } catch {} for (const ln of t.split(/\r?\n/)) if (ln) tail.push(ln); if (tail.length > 500) tail.splice(0, tail.length - 300); send('log', t); });
     l.on('close', code => {
+      try { require('./perfiles-core').menuGuardar(R.root, R.perfilId); } catch {}   // el menú de Nova que se tocó en el juego se guarda en el perfil
       running.delete(id); try { if (R.streamerGame) R.streamerGame.stop(); } catch {} try { if (R.clipsStop) R.clipsStop().catch(() => {}); } catch {} if (running.size === 0) restorePrio(); try { lg.w.end(); } catch {} setTimeout(() => { try { R.bkSchedule(); } catch {} }, 4000); if (t0) { statsEnd(sk, Date.now() - t0); R.logroSoon && R.logroSoon(); const cur = li().find(i => i.id === id) || {}; upIns(id, { playMs: (cur.playMs || 0) + (Date.now() - t0), lastPlayed: Date.now() }); } discordSet(null); send('running', running.size ? 1 : 0); send('progress', null);
       if (S.switching && S.switching.id === id) {   // cambio de usuario desde el mod: se vuelve a abrir la misma instancia con la otra cuenta
         const nx = S.switching; S.switching = null; send('status', 'Cambiando de usuario…');

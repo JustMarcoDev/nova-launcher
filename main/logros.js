@@ -13,7 +13,7 @@ const { R } = require('./compartido');
 const C = require('./logros-core');
 const { li, rd, wr, root, running, send } = R; // base
 const iDir = id => path.join(root, 'instances', String(id));
-const file = path.join(root, 'logros.json');
+const file = path.join(R.pdir, 'logros.json');   // logros.json de cada perfil
 
 // Qué acción cuenta para qué contador. Se engancha a ipcMain.handle ANTES de que se registren los demás módulos (este se carga justo después de base),
 // así no hace falta tocar cada manejador; solo cuenta si la acción terminó sin error.
@@ -134,7 +134,7 @@ ipcMain.handle('logros:aviso', (e, o) => {
 // Los textos se traducen aquí con el diccionario del idioma elegido (lang/<código>.js), porque el mod no conoce los idiomas del launcher.
 const langCache = new Map();
 function langCode() {
-  let v = ''; try { v = String((rd(path.join(root, 'config.json'), {}) || {}).lang || st.lang || ''); } catch {}
+  let v = ''; try { v = String((rd(R.cfgFile, {}) || {}).lang || st.lang || ''); } catch {}
   if (!v || v === 'auto') { try { v = app.getLocale() || 'es'; } catch { v = 'es'; } }
   v = v.replace('_', '-');
   const has = c => { try { return fs.existsSync(path.join(__dirname, '..', 'lang', c + '.js')); } catch { return false; } };
@@ -208,7 +208,7 @@ ipcMain.handle('logros:seen', () => { let ch = false; for (const k of Object.key
 
 // Al arrancar (sin competir con la ventana): si la versión cambió desde la última vez, es una actualización; después se mira todo
 setTimeout(() => {
-  try { if (!st.lang) st.lang = (rd(path.join(root, 'config.json'), {}) || {}).lang || ''; } catch {}
+  try { if (!st.lang) st.lang = (rd(R.cfgFile, {}) || {}).lang || ''; } catch {}
   try { const v = app.getVersion(); if (st.ver && st.ver !== v) st.counters.updates = (+st.counters.updates || 0) + 1; st.ver = v; save(); } catch {}
   evalNow().catch(() => {});
 }, 4000);

@@ -11,6 +11,7 @@ mock.logrosGet = { cats: [['jugar', 'Jugar']], tiers: {}, got: 1, total: 4, pts:
   { id: 'nt', cat: 'jugar', tier: 's', name: 'Logro secreto', desc: 'Sigue jugando para descubrirlo', secret: true, got: false, t: 0, seen: true, have: 0, goal: 0, pct: 0, pts: 25 },
   { id: 'mc:story/mine_stone', cat: 'mc', tier: 'b', bonus: true, name: 'Edad de piedra', desc: 'Avance de Minecraft · Historia', got: true, t: 1700000000000, seen: true, have: 1, goal: 1, pct: 100, pts: 10 },
   { id: 'plat', cat: 'plat', tier: 'p', name: 'Platino de Nova', desc: 'Consigue todos los demás logros', got: false, t: 0, seen: true, have: 1, goal: 3, pct: 33, pts: 200 }] };
+mock.perfilesList = { me: 'principal', locked: false, hideOthers: false, hiddenInst: [], list: [{ id: 'principal', name: 'Principal', color: '#2ee06f', pin: false }, { id: 'ana', name: 'Ana', color: '#f472b6', pin: true }], insts: [{ id: 'i1', name: 'Survival', owner: 'principal' }] };
 mock.ayudaGet = { items: JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'ayuda.json'), 'utf8')).items.filter(x => ['ram', 'antivirus'].includes(x.id)) };
 mock.perfilGet = { name: 'Marco_1', type: 'offline', ms: 36e5 * 12, sessions: 6, inst: { name: 'Survival', ms: 36e5 * 8 }, ver: { name: '1.21.4', ms: 36e5 * 9 }, got: 1, total: 4, plat: { got: false, t: 0, name: 'Platino de Nova' }, favs: [{ id: 'j1', name: 'Primer paso', desc: 'x', tier: 'b', cat: 'jugar', t: 0 }] };
 mock.worldLast = { inst: 'i1', name: 'Mundo de prueba', instName: 'Instancia', date: 123, mc: '1.21.4', ld: 'Vanilla' };
@@ -28,6 +29,12 @@ const w = dom.window, sleep = ms => new Promise(r => setTimeout(r, ms));
   for (const id of ['vers', 'inst', 'mods', 'mun', 'lgr']) { const l = w.document.querySelector('#' + id + '>.skld'); if (!l) errors.push('Pantalla de carga: falta en ' + id); else if (!l.hidden) errors.push('Pantalla de carga: se queda puesta en ' + id); }
   w.eval("LG.cat='mc';lgPaint()"); if (!/Edad de piedra|Stone Age/.test(w.document.getElementById('lgp').textContent)) errors.push('Logros: la pestaña de Minecraft no enseña los avances'); w.eval("LG.cat='all';lgPaint()");
   if (w.document.querySelectorAll('#lgp .lgc').length < 3) errors.push('Logros: la pestaña no pinta las tarjetas');
+  // Perfiles: botón en la barra, selector y ventana de gestión
+  await sleep(200);
+  { const b = w.document.getElementById('pfsw'); if (!b || b.hidden || !/Principal/.test(b.textContent)) errors.push('Perfiles: falta el botón «Cambiar de perfil» en la barra');
+    else { b.click(); await sleep(300); if (w.document.querySelectorAll('#pfsel .pfc').length !== 2) errors.push('Perfiles: el selector no enseña los perfiles'); else { w.document.querySelector('#pfsel .pfx').click(); }
+      for (let k = 0; k < 4 && w.document.querySelectorAll('#mdl .pfr').length !== 2; k++) { w.eval('pfManage().catch(e=>{window.__pfe=String(e&&e.stack||e)})'); await sleep(500); }   // otra ventana de arranque puede tapar la primera vez
+      if (w.__pfe) errors.push('pfManage: ' + w.__pfe); if (w.document.querySelectorAll('#mdl .pfr').length !== 2) errors.push('Perfiles: la ventana de gestión no lista los perfiles ' + w.document.querySelectorAll('#mdl .pfr').length + ' ' + w.document.getElementById('mdl').className + ' ' + w.document.querySelector('#mdl .md').innerHTML.slice(0, 200)); w.eval('closeModal()'); } }
   // Ayuda: lista, buscador, y «Cómo arreglarlo» abre la entrada de la causa
   w.document.querySelector('nav [data-p=ayu]').click(); await sleep(400);
   if (w.document.querySelectorAll('#ayl .ayi').length !== 2) errors.push('Ayuda: no pinta las entradas');

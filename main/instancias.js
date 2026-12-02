@@ -19,7 +19,7 @@ const loaderList = (...a) => R.loaderList(...a); // cargadores
 const loaderPick = (...a) => R.loaderPick(...a); // cargadores
 const notify = (...a) => R.notify(...a); // sistema
 
-ipcMain.handle('inst:list', () => li().filter(i => !i.hidden));
+ipcMain.handle('inst:list', () => li().filter(i => R.perfilVisible(i)).map(i => ({ ...i, fav: R.perfilFav(i.id) })));   // cada perfil ve las suyas (puede ocultar otras) y tiene sus favoritas
 ipcMain.handle('inst:save', async (e, o) => { const cc = !!(o && o.copyControls); if (o) { o = { ...o }; delete o.copyControls; } const i = addInst(o); if (cc) { try { copyControls(i); } catch {} } try { await ensureFabricApi(i); } catch {} return li().find(x => x.id === i.id) || i; });
 ipcMain.handle('inst:del', async (e, id) => { id = String(id); if (running.has(id)) throw new Error('Cierra Minecraft antes de borrar la instancia'); wr(insFile, li().filter(i => i.id !== id)); await rmAsync(path.join(root, 'instances', id)); await rmAsync(path.join(root, 'backups', id)); });
 const iDir = id => path.join(root, 'instances', String(id));
@@ -90,10 +90,10 @@ ipcMain.handle('inst:update', (e, { id, patch }) => {
   if ('noNova' in q) p.noNova = !!q.noNova;
   if ('bkFreq' in q) p.bkFreq = ['daily', '3d', 'weekly'].includes(q.bkFreq) ? q.bkFreq : '';
   if ('bkMax' in q) p.bkMax = Math.max(1, Math.min(50, Math.round(+q.bkMax) || 5));
-  if ('fav' in q) p.fav = !!q.fav;
+  if ('fav' in q) R.perfilFavSet(id, q.fav);   // las favoritas son de cada perfil
   if ('note' in q) p.note = String(q.note || '').slice(0, 600);
   if ('tags' in q) p.tags = [...new Set((Array.isArray(q.tags) ? q.tags : String(q.tags || '').split(',')).map(t => String(t).trim().replace(/\s+/g, ' ').slice(0, 24)).filter(Boolean))].slice(0, 8);
-  wr(insFile, li().map(i => i.id === String(id) ? { ...i, ...p } : i)); return getIns(id);
+  wr(insFile, li().map(i => i.id === String(id) ? { ...i, ...p } : i)); return { ...getIns(id), fav: R.perfilFav(id) };
 });
 ipcMain.handle('inst:dup', async (e, arg) => {
   const id = arg && typeof arg === 'object' ? arg.id : arg, worlds = !(arg && typeof arg === 'object') || arg.worlds !== false;   // sin mundos: se copia todo menos saves/
@@ -101,7 +101,7 @@ ipcMain.handle('inst:dup', async (e, arg) => {
   send('status', 'Duplicando instancia…');
   try { if (fs.existsSync(iDir(id))) await fs.promises.cp(iDir(id), iDir(nid), { recursive: true, filter: f => path.basename(f) !== '.nova-pack.json' && (worlds || path.relative(iDir(id), f).split(path.sep)[0] !== 'saves') }); else fs.mkdirSync(iDir(nid), { recursive: true }); }
   finally { send('status', ''); }
-  const ins = { ...rest, id: nid, name: (src.name + ' (copia)').slice(0, 40), custom: true, playMs: 0, lastPlayed: 0 }; wr(insFile, [...li(), ins]); return ins;
+  const ins = { ...rest, id: nid, owner: R.perfilId, name: (src.name + ' (copia)').slice(0, 40), custom: true, playMs: 0, lastPlayed: 0 }; wr(insFile, [...li(), ins]); return ins;
 });
 ipcMain.handle('inst:open', (e, { id, sub }) => { getIns(id); const d = path.join(iDir(id), ['mods', 'saves', 'resourcepacks', 'shaderpacks', 'screenshots'].includes(sub) ? sub : ''); fs.mkdirSync(d, { recursive: true }); return shell.openPath(d); });
 ipcMain.handle('loader:versions', async (e, { ld, mc }) => (await loaderList(String(ld), String(mc))).slice(0, 80));
@@ -269,7 +269,7 @@ ipcMain.handle('import:run', async (e, dir) => {
 
 // ---- Estadísticas de juego: stats.json guarda cada partida (instancia, versión, cargador, servidor, inicio y duración)
 // Las partidas anteriores a esta función solo tienen el tiempo total de cada instancia: se importa como «previo».
-const statsFile = path.join(root, 'stats.json');
+const statsFile = path.join(R.pdir, 'stats.json');   // estadísticas de cada perfil
 // Las estadísticas empezaron de cero en la 0.2.19-beta.3 (rst = 3): lo anterior no se cuenta.
 function statsLoad() {
   const d = rd(statsFile, null);
